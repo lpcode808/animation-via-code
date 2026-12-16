@@ -71,12 +71,14 @@ Don't paste the whole guide into an agent's standing instructions. When that was
 | [guide/](guide/) | Lessons and pitfalls, one file per stage, with how sure we are of each |
 | [demos/](demos/) | Three short rendered videos and the Python that draws them |
 | [template/](template/) | Minimal browser pipeline |
+| [templates/liked-edits/](templates/liked-edits/) | Finished edits worth reusing for stack and style (see [short-form editing](guide/9-short-form-editing.md)) |
 | [prompts/](prompts/) | Prompts that worked, ready to copy |
 | [EXAMPLES.md](EXAMPLES.md) | The pieces these lessons came from, by renderer, with the lesson each added |
 | [index.html](index.html), [site/](site/) | The [front page](https://lpcode808.github.io/animation-via-code/), built from `guide/` and `prompts/` by `python3 site/build_site.py .` |
 
 ## Credits
 
+- The short-form editing stack and the "template folder" of liked edits in [guide/9-short-form-editing.md](guide/9-short-form-editing.md) come from [Riley Brown's post on X](https://x.com/rileybrown/status/2133261625843233143) (December 2026).
 - The beat order used for explainers (analogy, diagram, example, plain English, technical) is adapted from BetterExplained's ADEPT method.
 - Some hand-drawn-style pieces used a public third-party starter kit, ClaudeAnimationBase, built on [p5.brush](https://github.com/acamposuribe/p5.brush) (MIT). Credit and license for both belong to their authors; nothing from either is included here.
 - Interactive explainer pages were influenced by Bret Victor's *Explorable Explanations*.

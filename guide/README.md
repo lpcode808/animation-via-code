@@ -12,6 +12,7 @@ The lessons are filed by the stage where you'll need them, in the order you'll m
 | [6. Check it's right, then review](6-review.md) | Check the content first, then the frames, then ask someone who wasn't there. |
 | [7. Make it legible](7-craft.md) | Sizes, contrast and small honesty labels that decide whether the video works on a phone or at the back of a room. |
 | [8. Companion pages (optional)](8-companion-pages.md) | The same drawing code can power an interactive page next to the video. |
+| [9. Short-form editing with agents](9-short-form-editing.md) | Editing footage-first short videos: one public short-form stack mapped to ours, and a template folder of liked edits. |
 | [Appendix](appendix.md) | Working with the agent, cost and time, and where the notes disagree. |
 
 Lessons are tagged **confirmed** (held up across many pieces), **tentative** (seen once or twice) or **contested** (sources disagree; see [where the notes disagree](appendix.md#where-the-notes-disagree)).
