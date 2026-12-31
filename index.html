@@ -179,10 +179,10 @@ h3 { font-size: 1.35rem; font-weight: 700; }
 .tl-row, .tl-ruler { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); border-bottom: 1px solid var(--rule-soft); }
 .tl-row:last-child { border-bottom: 0; }
 .tl-name { display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s2); border-right: 1px solid var(--rule); min-height: 2.2rem; color: var(--ink-2); }
-.tl-name button { font: 700 0.72rem/1 var(--mono); width: 2.6rem; padding: 0.35em 0; border-radius: 2px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; }
+.tl-name button { font: 700 0.72rem/1 var(--mono); width: 2.6rem; min-width: 2.6rem; min-height: 24px; flex-shrink: 0; padding: 0.35em 0; border-radius: 2px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; }
 .tl-name button[aria-pressed="false"] { color: var(--ink-3); background: transparent; border-style: dashed; }
 .tl-row.off .tl-lane { opacity: 0.35; }
-.tl-lane { position: relative; min-height: 2.2rem; cursor: pointer; overflow: hidden; }
+.tl-lane { position: relative; min-height: 2.2rem; cursor: pointer; overflow: hidden; touch-action: pan-y; }
 .tl-ruler .tl-lane { min-height: 1.6rem; }
 .tl-ruler .tl-name { min-height: 1.6rem; color: var(--ink); font-weight: 700; }
 .tick-s { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--rule); padding-left: 3px; color: var(--ink-3); font-size: 0.7rem; line-height: 1.6rem; }
@@ -192,7 +192,7 @@ h3 { font-size: 1.35rem; font-weight: 700; }
 .mark.tickcue { background: var(--rule); top: 0.7rem; bottom: 0.7rem; }
 .playhead { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--pencil); pointer-events: none; }
 .after { margin-top: var(--s3); color: var(--ink-2); }
-@media (max-width: 560px) { .tl-row, .tl-ruler { grid-template-columns: 6.2rem minmax(0, 1fr); } .tl-name span.lname { font-size: 0.72rem; } }
+@media (max-width: 560px) { .tl-row, .tl-ruler { grid-template-columns: 7rem minmax(0, 1fr); } .tl-name { gap: 6px; padding: 0 6px; } .tl-name span.lname { font-size: 0.72rem; } }
 
 /* ---------- demos ---------- */
 .demo { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s4) var(--s5); padding: var(--s5) 0; border-bottom: 1px solid var(--rule-soft); }
@@ -895,12 +895,35 @@ bash contact.sh     <span class="c"># contact.jpg</span></pre></div>
     row.append(name, lane); tl.appendChild(row);
   }
   // click or drag on any lane to move the clock
-  let dragging = false;
-  const seekFrom = e => { const lane = e.target.closest('.tl-lane'); if (!lane) return;
-    const r = lane.getBoundingClientRect(); t = clamp((e.clientX - r.left) / r.width) * DURATION; if (t >= DURATION) t = DURATION - 1 / FPS; setPlaying(false); show(); };
-  tl.addEventListener('pointerdown', e => { if (!e.target.closest('.tl-lane')) return; dragging = true; seekFrom(e); });
-  window.addEventListener('pointermove', e => { if (dragging) seekFrom(e); });
-  window.addEventListener('pointerup', () => { dragging = false; });
+  let dragging = false, activeLane = null, activePointerId = null;
+  const seekFrom = e => { if (!activeLane) return;
+    const r = activeLane.getBoundingClientRect(); if (!r.width) return;
+    t = clamp((e.clientX - r.left) / r.width) * DURATION; if (t >= DURATION) t = DURATION - 1 / FPS; setPlaying(false); show(); };
+  const stopDrag = e => {
+    if (!dragging) return;
+    if (e && activePointerId != null && e.pointerId != null && e.pointerId !== activePointerId) return;
+    if (activeLane && activePointerId != null && typeof activeLane.releasePointerCapture === 'function') {
+      try { if (typeof activeLane.hasPointerCapture !== 'function' || activeLane.hasPointerCapture(activePointerId)) activeLane.releasePointerCapture(activePointerId); } catch (_) {}
+    }
+    dragging = false; activeLane = null; activePointerId = null;
+  };
+  tl.addEventListener('pointerdown', e => {
+    if (dragging) return;
+    const lane = e.target.closest('.tl-lane'); if (!lane) return;
+    dragging = true; activeLane = lane; activePointerId = e.pointerId != null ? e.pointerId : null;
+    if (activePointerId != null && typeof lane.setPointerCapture === 'function') {
+      try { lane.setPointerCapture(activePointerId); } catch (_) {}
+    }
+    seekFrom(e);
+  });
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    if (activePointerId != null && e.pointerId != null && e.pointerId !== activePointerId) return;
+    seekFrom(e);
+  });
+  window.addEventListener('pointerup', stopDrag);
+  window.addEventListener('pointercancel', stopDrag);
+  tl.addEventListener('lostpointercapture', stopDrag);
 
   const vShadow = document.getElementById('v-shadow'), vBall = document.getElementById('v-ball'),
         vCap = document.getElementById('v-caption'), vSound = document.getElementById('v-sound');
